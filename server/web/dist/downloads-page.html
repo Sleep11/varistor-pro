@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaristorPro · 客户端下载中心</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=318" />
+  <link rel="alternate icon" type="image/png" href="/favicon.png?v=318" />
+  <link rel="stylesheet" href="/styles.css?v=319" />
+  <style>
+    .dl-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+    }
+    .dl-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .dl-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .dl-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dl-hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    .dl-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+    @media (max-width: 860px) {
+      .dl-hero { grid-template-columns: 1fr; }
+    }
+    .dl-hero h1 {
+      margin: 8px 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .dl-hero-desc {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .dl-hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .dl-primary-cta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dl-btn-lg {
+      min-height: 40px;
+      padding: 0 20px;
+      font-size: 14px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    .dl-status-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dl-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .dl-kv:last-child { border-bottom: none; padding-bottom: 0; }
+    .dl-kv span { color: var(--text-muted); }
+    .dl-kv b { font-weight: 700; text-align: right; }
+
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) {
+      .dl-grid { grid-template-columns: 1fr; }
+    }
+    .pkg-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .pkg-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-lg);
+    }
+    .pkg-card.featured {
+      border-color: rgba(11, 99, 206, 0.42);
+      box-shadow: 0 4px 18px rgba(11, 99, 206, 0.11);
+    }
+    .pkg-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pkg-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+    .pkg-file {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      word-break: break-all;
+    }
+    .pkg-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      min-height: 40px;
+    }
+    .pkg-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+    .pkg-stats span { display: block; color: var(--text-muted); font-size: 11px; }
+    .pkg-stats b { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+    .sha-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+    }
+    .sha-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+    .sha-val {
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 11px;
+      word-break: break-all;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .pkg-foot {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+    }
+    .pkg-foot a { text-decoration: none; flex: 1; }
+
+    .dl-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .dl-bottom-grid { grid-template-columns: 1fr; }
+    }
+    .changelog-box {
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin: 0;
+    }
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text);
+    }
+    .guide-list li { margin-bottom: 6px; }
+    .cmd-box {
+      margin-top: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cmd-box code {
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .dl-footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="dl-shell">
+    <header class="dl-nav">
+      <a class="dl-brand" href="/">
+        <img src="/favicon.svg?v=317" alt="VaristorPro" class="logo-img" />
+        <div>
+          <div class="brand-title">VaristorPro 客户端下载中心</div>
+          <div class="brand-sub">氧化锌压敏电阻 U1mA 智能测试系统 · 内网高速分发镜像</div>
+        </div>
+      </a>
+      <div class="dl-nav-actions">
+        <a class="btn btn-secondary btn-sm" href="/" style="text-decoration:none;">← 返回总后台</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/Sleep11/varistor-pro/releases" target="_blank" rel="noopener" style="text-decoration:none;">GitHub Release ↗</a>
+        <button class="btn btn-ghost btn-sm" id="dl-theme-btn" type="button">深色模式</button>
+      </div>
+    </header>
+
+    <section class="dl-hero">
+      <div>
+        <span class="brand-badge" id="hero-badge">最新正式版 · V3.1.0 (Stable)</span>
+        <h1>VaristorPro 桌面测控客户端</h1>
+        <p class="dl-hero-desc">
+          适用于 Windows 10 / 11 (64-bit) 工控机与实验室终端。完整支持协议 0.3 串口高速采样、纯 Decimal 精度 U1mA / I75 / α 计算、阿里/腾讯 14 节点 NTP 自动对时、测试数据自动入库与免密直达总后台。
+        </p>
+        <div class="dl-hero-meta">
+          <span class="badge badge-blue" id="meta-proto">协议版本 0.3</span>
+          <span class="badge badge-green">Windows 10 / 11 x64</span>
+          <span class="badge badge-gray">覆盖安装自动沿用原路径</span>
+          <span class="badge badge-gray">内置 SHA-256 校验</span>
+        </div>
+        <div class="dl-primary-cta">
+          <a id="hero-download-btn" class="btn btn-primary dl-btn-lg" href="/downloads/VaristorPro-Setup-3.1.0.exe">
+            ⬇ 下载标准安装版（推荐）
+          </a>
+          <a class="btn btn-secondary dl-btn-lg" href="/downloads/SHA256SUMS.txt" target="_blank" rel="noopener">
+            查看 SHA256SUMS.txt
+          </a>
+        </div>
+      </div>
+
+      <div class="dl-status-panel">
+        <div class="dl-kv"><span>当前最新版本</span><b class="mono c-blue" id="st-ver">V3.1.0</b></div>
+        <div class="dl-kv"><span>发布通道</span><b id="st-chan">稳定版 (stable)</b></div>
+        <div class="dl-kv"><span>发布时间</span><b class="mono" id="st-pub">2026-11-24</b></div>
+        <div class="dl-kv"><span>后端服务状态</span><b id="st-srv">正在检测…</b></div>
+        <div class="dl-kv"><span>总后台地址</span><b class="mono" id="st-host">--</b></div>
+      </div>
+    </section>
+
+    <section class="dl-grid" id="pkg-grid"></section>
+
+    <section class="dl-bottom-grid">
+      <div class="card">
+        <div class="card-head">
+          <h3>本版本更新内容</h3>
+          <span class="badge badge-blue" id="cl-ver">V3.1.0</span>
+        </div>
+        <pre class="changelog-box" id="changelog-box">正在加载版本更新说明…</pre>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>安装、覆盖升级与校验说明</h3>
+          <span class="badge badge-green">推荐流程</span>
+        </div>
+        <ol class="guide-list">
+          <li><b>首次安装 / 覆盖升级</b>：优先下载 <b>VaristorPro-Setup-3.1.0.exe</b>，安装程序会自动识别原安装目录并安全关闭旧进程，本地配置与缓存不会丢失。</li>
+          <li><b>软件内自动更新</b>：已安装 V3.1.0+ 客户端后，可在软件顶部「设置 → 关于与更新」中一键检查更新，下载完成并校验 SHA-256 后自动启动覆盖安装。</li>
+          <li><b>免安装运行</b>：如在临时电脑或 U 盘运行，可直接下载 <b>VaristorPro-3.1.0.exe</b> 双击即用。</li>
+          <li><b>文件完整性校验（PowerShell）</b>：</li>
+        </ol>
+        <div class="cmd-box">
+          <code id="verify-cmd">Get-FileHash .\VaristorPro-Setup-3.1.0.exe -Algorithm SHA256</code>
+          <button class="btn btn-ghost btn-sm" id="copy-cmd-btn" type="button">复制</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="dl-footer">
+      VaristorPro · 氧化锌压敏电阻 U1mA 智能测试系统 ｜ 内网下载服务由 Nginx 直出分发，支持高速断点续传
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+      const DEFAULT_CHANGELOG = [
+        "• 品牌全面升级为 VaristorPro（氧化锌压敏电阻 U1mA 智能测试系统）",
+        "• 修复桌面端顶栏右上角按钮裁切遮挡与状态显示对齐问题",
+        "• 新增阿里/腾讯 14 节点 NTP 权威自动对时与测试记录精准时间戳",
+        "• 支持数据自动入库总后台、桌面端一键免密跳转「我的数据」",
+        "• 升级软件内自动更新：支持下载进度、SHA-256 校验与原路径覆盖安装",
+        "• 优化分享去重机制与双栏反馈中心（支持自动截图与回复追踪）"
+      ].join("\n");
+
+      const PACKAGES = [
+        {
+          id: "setup",
+          badge: "推荐下载",
+          badgeCls: "badge-blue",
+          featured: true,
+          title: "标准安装版 (Setup)",
+          filename: "VaristorPro-Setup-3.1.0.exe",
+          url: "/downloads/VaristorPro-Setup-3.1.0.exe",
+          desc: "带桌面快捷方式与卸载管理，支持覆盖升级自动沿用原安装路径，供日常工位与软件内更新使用。",
+          fallbackSize: 70622232,
+          sha256: "98dbc4466ed5cbc511ae92228bdeb70e3955b3c64413d5b293c2977928e88bb1",
+          btnLabel: "下载安装包 (.exe)"
+        },
+        {
+          id: "single",
+          badge: "免安装单文件",
+          badgeCls: "badge-green",
+          featured: false,
+          title: "单文件直运行版",
+          filename: "VaristorPro-3.1.0.exe",
+          url: "/downloads/VaristorPro-3.1.0.exe",
+          desc: "单 EXE 绿色可执行文件，无需管理员安装权限，拷贝到工控机或 U 盘双击即可直接打开。",
+          fallbackSize: 69235511,
+          sha256: "f44077ef1b3506d7a3cfd3a2581ecad6ab26884ebb224c6128e0d109af35251a",
+          btnLabel: "下载单文件 (.exe)"
+        },
+        {
+          id: "portable",
+          badge: "便携归档包",
+          badgeCls: "badge-gray",
+          featured: false,
+          title: "便携压缩包 (Portable)",
+          filename: "VaristorPro-Portable-3.1.0.zip",
+          url: "/downloads/VaristorPro-Portable-3.1.0.zip",
+          desc: "ZIP 标准归档格式，便于跨网段传输、内网归档或通过安全网关下载后解压使用。",
+          fallbackSize: 68946288,
+          sha256: "292fc93336e70227132cdba79bcfa306a9874e89f59a8bbb7531dde8c9487dfa",
+          btnLabel: "下载压缩包 (.zip)"
+        }
+      ];
+
+      function showToast(msg) {
+        const t = $("toast");
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.add("hidden"), 2400);
+      }
+
+      async function copyText(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`已复制${label}`);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(`已复制${label}`);
+        }
+      }
+
+      function fmtBytes(n) {
+        if (!n || isNaN(n)) return "--";
+        const mb = n / (1024 * 1024);
+        return `${mb.toFixed(2)} MB`;
+      }
+
+      function fmtDate(str) {
+        if (!str) return "--";
+        const d = new Date(str);
+        if (isNaN(d.getTime())) return str;
+        const p = (x) => String(x).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+
+      function applyTheme(theme) {
+        const t = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem("hv_theme", t);
+        $("dl-theme-btn").textContent = t === "dark" ? "浅色模式" : "深色模式";
+      }
+
+      function renderCards() {
+        $("pkg-grid").innerHTML = PACKAGES.map((p) => `
+          <article class="pkg-card ${p.featured ? "featured" : ""}" data-pkg="${p.id}">
+            <div class="pkg-head">
+              <div>
+                <h2 class="pkg-title">${esc(p.title)}</h2>
+                <div class="pkg-file mono">${esc(p.filename)}</div>
+              </div>
+              <span class="badge ${p.badgeCls}">${esc(p.badge)}</span>
+            </div>
+            <p class="pkg-desc">${esc(p.desc)}</p>
+            <div class="pkg-stats">
+              <div><span>文件大小</span><b id="sz-${p.id}">${fmtBytes(p.fallbackSize)}</b></div>
+              <div><span>服务器状态</span><b id="lm-${p.id}" class="c-green">检测中…</b></div>
+            </div>
+            <div class="sha-box">
+              <div class="sha-head">
+                <span>SHA-256 校验值</span>
+                <button class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:11px;" data-copy-sha="${p.id}" type="button">复制</button>
+              </div>
+              <div class="sha-val" id="sha-${p.id}">${esc(p.sha256)}</div>
+            </div>
+            <div class="pkg-foot">
+              <a class="btn ${p.featured ? "btn-primary" : "btn-secondary"}" href="${esc(p.url)}" download id="btn-${p.id}">
+                ⬇ ${esc(p.btnLabel)}
+              </a>
+              <button class="btn btn-ghost btn-sm" data-copy-url="${p.id}" title="复制下载直链" type="button">链接</button>
+            </div>
+          </article>
+        `).join("");
+
+        document.querySelectorAll("[data-copy-sha]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pkg = PACKAGES.find((x) => x.id === btn.dataset.copySha);
+            if (pkg) copyText(pkg.sha256, ` ${pkg.filename} 的 SHA-256`);
+          });
+        });
+        document.querySelectorAll("[data-copy-url]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pkg = PACKAGES.find((x) => x.id === btn.dataset.copyUrl);
+            if (pkg) copyText(`${location.origin}${pkg.url}`, "下载直链");
+          });
+        });
+      }
+
+      async function probePackages() {
+        await Promise.all(PACKAGES.map(async (p) => {
+          const szEl = $(`sz-${p.id}`);
+          const lmEl = $(`lm-${p.id}`);
+          const btnEl = $(`btn-${p.id}`);
+          try {
+            const res = await fetch(p.url, { method: "HEAD", cache: "no-store" });
+            if (res.ok) {
+              const len = Number(res.headers.get("content-length") || 0);
+              const lm = res.headers.get("last-modified");
+              if (len > 0 && szEl) szEl.textContent = fmtBytes(len);
+              if (lmEl) {
+                lmEl.textContent = lm ? fmtDate(lm).slice(5) : "可高速下载";
+                lmEl.className = "c-green";
+              }
+            } else {
+              if (lmEl) { lmEl.textContent = "暂未上传"; lmEl.className = "c-orange"; }
+              if (btnEl) { btnEl.style.opacity = "0.55"; btnEl.style.pointerEvents = "none"; }
+            }
+          } catch {
+            if (lmEl) { lmEl.textContent = "待检测"; lmEl.className = "c-orange"; }
+          }
+        }));
+      }
+
+      async function loadServerInfo() {
+        $("st-host").textContent = location.host;
+        try {
+          const h = await fetch("/api/v1/health").then((r) => r.json());
+          const ok = h.mysql?.ok && h.redis?.ok;
+          $("st-srv").textContent = ok ? "● MySQL + Redis 正常" : "⚠ 部分服务异常";
+          $("st-srv").className = ok ? "c-green" : "c-orange";
+        } catch {
+          $("st-srv").textContent = "离线 / 未连接";
+          $("st-srv").className = "c-orange";
+        }
+
+        try {
+          const r = await fetch("/api/v1/releases/latest?current_version=0.0.0&channel=stable").then((x) => x.json());
+          const rel = r.latest;
+          if (rel) {
+            $("hero-badge").textContent = `最新正式版 · V${rel.version} (${rel.channel})`;
+            $("meta-proto").textContent = `协议版本 ${rel.protocol_version}`;
+            $("st-ver").textContent = `V${rel.version}`;
+            $("st-chan").textContent = rel.channel === "stable" ? "稳定版 (stable)" : rel.channel;
+            $("st-pub").textContent = rel.published_at || "2026-11-24";
+            $("cl-ver").textContent = `V${rel.version}`;
+            $("changelog-box").textContent = (rel.changelog && rel.changelog.trim()) ? rel.changelog : DEFAULT_CHANGELOG;
+            if (rel.download_url) $("hero-download-btn").href = rel.download_url;
+            if (rel.sha256) {
+              PACKAGES[0].sha256 = rel.sha256;
+              const shaEl = $("sha-setup");
+              if (shaEl) shaEl.textContent = rel.sha256;
+            }
+            return;
+          }
+        } catch {}
+        $("changelog-box").textContent = DEFAULT_CHANGELOG;
+      }
+
+      applyTheme(localStorage.getItem("hv_theme") || "light");
+      $("dl-theme-btn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+      $("copy-cmd-btn").addEventListener("click", () => {
+        copyText($("verify-cmd").textContent, "校验命令");
+      });
+
+      renderCards();
+      loadServerInfo();
+      probePackages();
+    })();
+  </script>
+</body>
+</html>

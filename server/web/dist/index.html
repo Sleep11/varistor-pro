@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaristorPro · 氧化锌压敏电阻 U1mA 智能测试总后台</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=318" />
+  <link rel="alternate icon" type="image/png" href="/favicon.png?v=318" />
+  <link rel="stylesheet" href="/styles.css?v=319" />
+</head>
+<body>
+  <!-- 登录页 -->
+  <div id="login-view" class="login-shell">
+    <div class="login-card">
+      <div class="login-brand-row">
+        <img src="/favicon.svg?v=315" alt="VaristorPro" class="logo-img login-logo" />
+        <div>
+          <div class="brand-badge">VaristorPro · V3.1.0</div>
+          <div class="muted" style="font-size:12px;">协议 0.3 全栈测控与质量分析平台</div>
+        </div>
+      </div>
+      <h1>氧化锌压敏电阻 U1mA 智能测试总后台</h1>
+      <p class="muted">MySQL 8.0 持久化 · Redis 7 会话与防暴破 · 阿里/腾讯 14 节点 NTP 权威对时</p>
+      <form id="login-form" class="form-stack">
+        <label>
+          <span>账号 / 工号</span>
+          <input id="login-username" type="text" placeholder="如 admin / zhanggong / ENG001" required autocomplete="username" />
+        </label>
+        <label>
+          <span>密码</span>
+          <input id="login-password" type="password" placeholder="请输入登录密码" required autocomplete="current-password" />
+        </label>
+        <div id="login-error" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-btn">登录后台</button>
+      </form>
+      <div class="login-footer">
+        <span id="login-health" class="status-pill">正在检测服务状态…</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="login-theme-btn">切换深浅主题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主工作台 -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/favicon.svg?v=315" alt="VaristorPro" class="logo-img" />
+        <div>
+          <div class="brand-title">VaristorPro</div>
+          <div class="brand-sub">U1mA 智能测试总后台</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-page="dashboard"><svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>总览仪表盘</span></button>
+        <button class="nav-item" data-page="records"><svg class="nav-ico" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg><span>数据中心 · 我的数据</span></button>
+        <button class="nav-item" data-page="analytics"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg><span>质量分析图表</span></button>
+        <button class="nav-item" data-page="quality"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>批次良率与规格</span></button>
+        <button class="nav-item" data-page="devices"><svg class="nav-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span>测试机台台账</span></button>
+        <button class="nav-item" data-page="shares"><svg class="nav-ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>分享流转中心</span></button>
+        <button class="nav-item" data-page="feedback"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>反馈与建议</span></button>
+        <button class="nav-item" data-page="engineers"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>工程师名单</span></button>
+        <button class="nav-item" data-page="releases"><svg class="nav-ico" viewBox="0 0 24 24"><path d="M12 2v12M8 10l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>版本与审计</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="health-box" id="sidebar-health">
+          <div class="health-row"><span>MySQL 8.0</span><b id="st-mysql">--</b></div>
+          <div class="health-row"><span>Redis 7</span><b id="st-redis">--</b></div>
+        </div>
+        <a class="api-link" href="/downloads/" target="_blank" rel="noopener">客户端安装包下载 ↗</a>
+        <a class="api-link" href="/docs" target="_blank" rel="noopener">OpenAPI 接口文档 ↗</a>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="page-title">总览仪表盘</h2>
+          <span class="badge badge-blue" id="protocol-tag">协议 0.3 · V3.1.0</span>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-ghost btn-sm mono" id="top-ntp-clock" title="服务端阿里云/腾讯云 14 节点 NTP 权威时钟（点击立即重对时）">--</button>
+          <button class="btn btn-ghost btn-sm" id="theme-toggle-btn">深色模式</button>
+          <button class="btn btn-ghost btn-sm" id="change-pwd-btn">修改密码</button>
+          <div class="user-pill" id="user-pill">--</div>
+          <button class="btn btn-ghost btn-sm" id="logout-btn">退出</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. 总览仪表盘 -->
+        <section id="page-dashboard" class="page active">
+          <div class="kpi-grid" id="kpi-grid"></div>
+          <div class="grid-2">
+            <div class="card chart-card dash-trend-card">
+              <div class="chart-head">
+                <div class="chart-head-top">
+                  <div class="chart-title-wrap">
+                    <h3 id="dash-trend-title">测试趋势分析 · 近 14 天</h3>
+                  </div>
+                  <div class="chart-actions">
+                    <button class="btn btn-ghost btn-sm" data-save-chart="trend-canvas" data-chart-title="测试趋势统计图">存图</button>
+                    <button class="btn btn-ghost btn-sm" data-goto="analytics">质量图表 →</button>
+                  </div>
+                </div>
+                <div class="chart-toolbar">
+                  <div class="chart-controls">
+                    <div class="seg-tabs" id="dash-trend-range-tabs">
+                      <button class="seg-btn active" data-days="14">14天</button>
+                      <button class="seg-btn" data-days="30">30天</button>
+                      <button class="seg-btn" data-days="90">90天</button>
+                    </div>
+                    <div class="seg-tabs" id="dash-trend-style-tabs">
+                      <button class="seg-btn active" data-style="combo">柱线组合</button>
+                      <button class="seg-btn" data-style="area">面积趋势</button>
+                      <button class="seg-btn" data-style="rate">有效率占比</button>
+                    </div>
+                  </div>
+                  <div class="legend-row" id="dash-trend-legend"></div>
+                </div>
+              </div>
+              <div class="canvas-stage">
+                <canvas id="trend-canvas" class="chart-canvas" height="265"></canvas>
+                <div id="dash-trend-tip" class="chart-tooltip hidden"></div>
+              </div>
+              <div class="trend-summary-bar" id="dash-trend-summary"></div>
+              <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+                <span class="muted" id="dash-cache-hint" style="font-size:11.5px;">--</span>
+              </div>
+            </div>
+            <div class="card dash-feedback-card">
+              <div class="card-head">
+                <h3>最新待处理反馈</h3>
+                <button class="btn btn-ghost btn-sm" data-goto="feedback">查看全部 →</button>
+              </div>
+              <div id="dash-feedback-list" class="mini-list dash-fb-scroll"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>最新入库测试记录</h3>
+              <button class="btn btn-ghost btn-sm" data-goto="records">进入数据中心 →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>单号</th><th>产品编号</th><th>批次</th><th>归属</th><th>U1mA (V)</th><th>I75 (µA)</th><th>判定</th><th>模式</th><th>时间</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 数据中心 / 我的数据 -->
+        <section id="page-records" class="page">
+          <div class="card toolbar-card">
+            <div class="seg-tabs" id="record-scope-tabs">
+              <button class="seg-btn active" data-scope="all">全部记录</button>
+              <button class="seg-btn" data-scope="mine">我的测试</button>
+              <button class="seg-btn" data-scope="received">收到分享</button>
+              <button class="seg-btn" data-scope="hub">团队共享库</button>
+            </div>
+            <div class="filter-bar">
+              <input id="rec-keyword" type="text" placeholder="搜索 产品编号 / 批次 / 备注 / 单号 / SESSION…" />
+              <select id="rec-date-preset">
+                <option value="">全部日期</option>
+                <option value="today">今天</option>
+                <option value="7d">近 7 天</option>
+                <option value="30d">近 30 天</option>
+                <option value="90d">近 90 天</option>
+              </select>
+              <select id="rec-result-state">
+                <option value="">全部结果</option>
+                <option value="VALID">有效 (VALID)</option>
+                <option value="INVALID">无效 (INVALID)</option>
+                <option value="STOPPED">手动停止</option>
+                <option value="FAULT">故障终止</option>
+              </select>
+              <select id="rec-run-mode">
+                <option value="">全部模式</option>
+                <option value="真实串口">真实串口</option>
+                <option value="模拟器">模拟器</option>
+              </select>
+              <select id="rec-device-filter">
+                <option value="">全部机台</option>
+              </select>
+              <label class="check-inline"><input type="checkbox" id="rec-hide-sim" /> 隐藏模拟器</label>
+              <button class="btn btn-primary btn-sm" id="rec-search-btn">查询</button>
+              <button class="btn btn-secondary btn-sm" id="rec-export-csv-btn">导出 CSV</button>
+            </div>
+          </div>
+
+          <div class="records-split">
+            <div class="card records-list-card">
+              <div class="card-head">
+                <h3>测试记录列表</h3>
+                <span class="muted" id="rec-total-label">共 0 条</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>产品 / 批次 / 机台</th><th>归属</th><th>U1mA</th><th>I75 / α</th><th>判定 / 模式</th><th>备注</th><th>测试时间</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rec-tbody"></tbody>
+                </table>
+              </div>
+              <div class="pager" id="rec-pager"></div>
+            </div>
+
+            <div class="card record-detail-card" id="rec-detail-panel">
+              <div class="card-head">
+                <h3 id="detail-title">选择左侧记录查看 V-I 曲线</h3>
+                <div class="btn-group">
+                  <button class="btn btn-secondary btn-sm hidden" id="detail-excel-btn">下载 Excel</button>
+                  <button class="btn btn-danger btn-sm hidden" id="detail-delete-btn">删除</button>
+                </div>
+              </div>
+              <div id="detail-empty" class="empty-box">点击左侧任意测试记录，即可查看交互式 V-I 特性曲线、编辑数据备注、分享给同事或下载 Excel 报告。</div>
+              <div id="detail-body" class="hidden">
+                <div class="detail-metrics" id="detail-metrics"></div>
+                <div class="curve-box">
+                  <div class="curve-head">
+                    <span class="muted">V-I 特性曲线（鼠标悬停查看最近采样点 V / I / OUT / SEQ）</span>
+                    <span class="mono" id="curve-hover-readout">--</span>
+                  </div>
+                  <canvas id="vi-canvas" class="chart-canvas" height="250"></canvas>
+                </div>
+
+                <div class="detail-section">
+                  <h4>数据备注（与反馈独立，修改自动写入审计历史）</h4>
+                  <div class="inline-form">
+                    <input id="detail-note-input" type="text" placeholder="填写工艺批次、复测说明等备注…" />
+                    <button class="btn btn-primary btn-sm" id="detail-save-note-btn">保存备注</button>
+                  </div>
+                  <div id="detail-note-history" class="history-list"></div>
+                </div>
+
+                <div class="detail-section">
+                  <h4>分享给同事 / 公开到团队共享库（数据已自动存库，分享附言不覆盖工艺备注）</h4>
+                  <div class="inline-form">
+                    <select id="detail-share-recipient"></select>
+                    <input id="detail-share-note" type="text" placeholder="分享附言（可选，如：请复核拐点）…" />
+                    <label class="check-inline"><input type="checkbox" id="detail-share-hub" /> 公开到团队共享库</label>
+                    <button class="btn btn-accent btn-sm" id="detail-share-btn">发送分享</button>
+                  </div>
+                  <div id="detail-shares-list" class="history-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.3 质量分析图表（散点合格框 / SPC控制图 / 分布与批次 / 人员机台与帕累托） -->
+        <section id="page-analytics" class="page">
+          <div class="card toolbar-card">
+            <div class="filter-bar">
+              <select id="an-date-preset">
+                <option value="90d" selected>近 90 天（3个月）</option>
+                <option value="30d">近 30 天</option>
+                <option value="7d">近 7 天</option>
+                <option value="today">今天</option>
+                <option value="">全部日期</option>
+              </select>
+              <select id="an-batch"><option value="">全部批次</option></select>
+              <select id="an-engineer"><option value="">全部工程师</option></select>
+              <select id="an-device"><option value="">全部机台</option></select>
+              <select id="an-spec"><option value="">自动匹配工艺规格</option></select>
+              <input id="an-keyword" type="text" placeholder="搜索产品编号 / 批次 / 备注…" style="min-width:160px;" />
+              <label class="check-inline"><input type="checkbox" id="an-exclude-sim" checked /> 隐藏模拟器</label>
+              <button class="btn btn-primary btn-sm" id="an-refresh-btn">刷新图表</button>
+              <button class="btn btn-accent btn-sm" id="an-print-report-btn">生成 A4 质检报告 (PDF)</button>
+              <button class="btn btn-secondary btn-sm" id="an-download-report-btn">下载报告 HTML</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="an-kpi-grid"></div>
+
+          <div class="card chart-card">
+            <div class="chart-head">
+              <div class="chart-head-top">
+                <div class="chart-title-wrap">
+                  <h3 id="an-scatter-title">图 1 · U1mA – I75 工艺规格合格框散点图</h3>
+                  <div class="chart-sub" id="an-scatter-sub">点击任意散点可直接跳转查看该片 V-I 特性曲线；绿色框为当前工艺合格窗口</div>
+                </div>
+                <div class="chart-actions">
+                  <button class="btn btn-ghost btn-sm" data-save-chart="an-scatter-canvas" data-chart-title="U1mA工艺分析图">保存图片</button>
+                </div>
+              </div>
+              <div class="chart-toolbar">
+                <div class="chart-controls">
+                  <div class="seg-tabs" id="an-scatter-mode-tabs">
+                    <button class="seg-btn active" data-mode="u1ma_i75">U1mA–I75 散点</button>
+                    <button class="seg-btn" data-mode="u1ma_alpha">U1mA–α 散点</button>
+                    <button class="seg-btn" data-mode="density">密度热力图</button>
+                  </div>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-item"><span class="legend-dot dot-green"></span>合格 (PASS)</span>
+                  <span class="legend-item"><span class="legend-dot dot-red"></span>超差 (FAIL)</span>
+                  <span class="legend-item"><span class="legend-dot dot-blue"></span>未套规格</span>
+                </div>
+              </div>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="an-scatter-canvas" class="chart-canvas" height="320"></canvas>
+              <div id="an-scatter-tip" class="chart-tooltip hidden"></div>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="chart-head">
+              <div class="chart-head-top">
+                <div class="chart-title-wrap">
+                  <h3>图 2 · SPC 时间序列趋势控制图</h3>
+                  <div class="chart-sub" id="an-spc-sub">实时跟踪工艺漂移，叠加规格上下限（USL/LSL）与均值 ±3σ 控制线；点击节点可看曲线</div>
+                </div>
+                <div class="chart-actions">
+                  <button class="btn btn-ghost btn-sm" data-save-chart="an-spc-canvas" data-chart-title="SPC趋势控制图">保存图片</button>
+                </div>
+              </div>
+              <div class="chart-toolbar">
+                <div class="chart-controls">
+                  <div class="seg-tabs" id="an-spc-tabs">
+                    <button class="seg-btn active" data-metric="u1ma">U1mA (V)</button>
+                    <button class="seg-btn" data-metric="i75">漏电流 I75 (µA)</button>
+                    <button class="seg-btn" data-metric="alpha">非线性系数 α</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="canvas-stage">
+              <canvas id="an-spc-canvas" class="chart-canvas" height="270"></canvas>
+              <div id="an-spc-tip" class="chart-tooltip hidden"></div>
+            </div>
+          </div>
+
+          <div class="grid-2-eq">
+            <div class="card chart-card">
+              <div class="chart-head">
+                <div class="chart-head-top">
+                  <div class="chart-title-wrap">
+                    <h3>图 3 · U1mA 分布直方图与批次良率/Cpk</h3>
+                  </div>
+                  <div class="chart-actions">
+                    <button class="btn btn-ghost btn-sm" data-save-chart="an-dist-canvas" data-chart-title="U1mA分布与批次良率">保存图片</button>
+                  </div>
+                </div>
+                <div class="chart-toolbar">
+                  <div class="chart-controls">
+                    <div class="seg-tabs" id="an-dist-tabs">
+                      <button class="seg-btn active" data-mode="hist">分布直方图</button>
+                      <button class="seg-btn" data-mode="batch">批次良率/Cpk</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="canvas-stage">
+                <canvas id="an-dist-canvas" class="chart-canvas" height="270"></canvas>
+                <div id="an-dist-tip" class="chart-tooltip hidden"></div>
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="chart-head">
+                <div class="chart-head-top">
+                  <div class="chart-title-wrap">
+                    <h3>图 4 · 人员工作量 / 机台对比 / 异常帕累托</h3>
+                  </div>
+                  <div class="chart-actions">
+                    <button class="btn btn-ghost btn-sm" data-save-chart="an-right-canvas" data-chart-title="人员机台与异常统计">保存图片</button>
+                  </div>
+                </div>
+                <div class="chart-toolbar">
+                  <div class="chart-controls">
+                    <div class="seg-tabs" id="an-right-tabs">
+                      <button class="seg-btn active" data-mode="engineer">工程师工作量</button>
+                      <button class="seg-btn" data-mode="device">机台对比</button>
+                      <button class="seg-btn" data-mode="pareto">异常原因帕累托</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="canvas-stage">
+                <canvas id="an-right-canvas" class="chart-canvas" height="270"></canvas>
+                <div id="an-right-tip" class="chart-tooltip hidden"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.5 批次良率与产品工艺规格 -->
+        <section id="page-quality" class="page">
+          <div class="card">
+            <div class="card-head">
+              <h3>批次良率统计（PASS / FAIL 自动判定与离散度分析）</h3>
+              <div class="filter-bar">
+                <input id="qual-keyword" type="text" placeholder="筛选批次号 / 产品编号…" style="min-width:170px;" />
+                <select id="qual-spec-select"><option value="">自动按前缀匹配规格</option></select>
+                <select id="qual-date-preset">
+                  <option value="90d" selected>近 90 天（3个月）</option>
+                  <option value="30d">近 30 天</option>
+                  <option value="7d">近 7 天</option>
+                  <option value="today">今天</option>
+                  <option value="">全部日期</option>
+                </select>
+                <label class="check-inline"><input type="checkbox" id="qual-exclude-sim" checked /> 隐藏模拟器</label>
+                <button class="btn btn-primary btn-sm" id="qual-refresh-btn">刷新统计</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>批次号</th><th>样本产品</th><th>匹配规格</th><th>总量 / 有效</th><th>PASS / FAIL</th><th>合格率 / Cpk</th><th>U1mA 均值 ± σ</th><th>I75 均值 / 最大</th><th>平均 α</th><th>最近测试</th>
+                  </tr>
+                </thead>
+                <tbody id="qual-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>产品工艺规格模板（U1mA 上下限 &amp; I75 上限）</h3>
+              <button class="btn btn-accent btn-sm" id="spec-add-btn">+ 新增规格模板</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>规格编号</th><th>匹配前缀</th><th>U1mA 窗口 (V)</th><th>I75 上限 (µA)</th><th>说明</th><th>状态</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="spec-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.6 测试机台台账（人 + 机 + 料溯源与校准提醒） -->
+        <section id="page-devices" class="page">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>测试机台 / 高压源设备台账</h3>
+                <div class="muted">把每条测试记录关联到具体机台，支持横向对比机台漂移与校准周期到期预警</div>
+              </div>
+              <div class="btn-group">
+                <label class="check-inline"><input type="checkbox" id="dev-show-retired" /> 显示已停用</label>
+                <button class="btn btn-secondary btn-sm" id="dev-refresh-btn">刷新</button>
+                <button class="btn btn-primary btn-sm" id="dev-add-btn">+ 登记测试机台</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>机台编号 / 名称</th><th>型号 / 序列号 / 固件</th><th>实验室工位</th><th>责任人</th><th>校准周期与到期提醒</th><th>已关联记录</th><th>状态</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="dev-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 分享流转中心 -->
+        <section id="page-shares" class="page">
+          <div class="card">
+            <div class="card-head">
+              <div class="seg-tabs" id="share-dir-tabs">
+                <button class="seg-btn active" data-dir="received">收到分享</button>
+                <button class="seg-btn" data-dir="sent">我发出的</button>
+                <button class="seg-btn" data-dir="hub">团队共享库</button>
+                <button class="seg-btn" data-dir="all">全部流转</button>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="shares-refresh-btn">刷新</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>时间</th><th>发起人</th><th>目标</th><th>产品 / 批次</th><th>U1mA / I75</th><th>分享附言</th><th>状态</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="shares-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 反馈与建议 -->
+        <section id="page-feedback" class="page">
+          <div class="card">
+            <div class="card-head">
+              <div class="filter-bar">
+                <select id="fb-cat-filter">
+                  <option value="">全部分类</option>
+                  <option value="data_feedback">数据工程反馈</option>
+                  <option value="software_feedback">软件意见与建议</option>
+                </select>
+                <select id="fb-status-filter">
+                  <option value="">全部状态</option>
+                  <option value="OPEN">待处理</option>
+                  <option value="IN_REVIEW">处理中</option>
+                  <option value="RESOLVED">已解决</option>
+                  <option value="CLOSED">已关闭</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="fb-search-btn">筛选</button>
+              </div>
+              <button class="btn btn-accent btn-sm" id="fb-new-btn">+ 新建反馈</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>单号 / 时间</th><th>分类</th><th>标签</th><th>内容与联系方式</th><th>关联记录</th><th>状态</th><th>处理回复</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="fb-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 工程师名单 -->
+        <section id="page-engineers" class="page">
+          <div class="card">
+            <div class="card-head">
+              <h3>工程师与账号名单（与桌面端人员列表同步）</h3>
+              <button class="btn btn-primary btn-sm hidden" id="eng-add-btn">+ 新增工程师</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>工号</th><th>登录账号</th><th>显示名</th><th>角色</th><th>部门</th><th>邮箱 / 电话</th><th>状态</th><th>最近登录</th><th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="eng-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. 版本与审计 -->
+        <section id="page-releases" class="page">
+          <div class="card">
+            <div class="card-head">
+              <h3>客户端软件版本发布（桌面端「检查更新」数据源）</h3>
+              <button class="btn btn-primary btn-sm hidden" id="rel-add-btn">+ 发布新版本</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>版本</th><th>协议</th><th>通道</th><th>强制更新</th><th>发布时间</th><th>更新日志</th>
+                  </tr>
+                </thead>
+                <tbody id="rel-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>系统操作审计日志</h3>
+              <button class="btn btn-secondary btn-sm" id="audit-refresh-btn">刷新</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>时间</th><th>操作人</th><th>动作</th><th>资源</th><th>来源 IP</th><th>详情</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">操作</h3>
+        <button class="btn btn-ghost btn-sm" id="modal-close-btn">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/charts.js?v=319"></script>
+  <script src="/app.js?v=319"></script>
+</body>
+</html>

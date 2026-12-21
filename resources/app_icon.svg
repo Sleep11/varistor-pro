@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B2952"/>
+      <stop offset="52%" stop-color="#0F5EA8"/>
+      <stop offset="100%" stop-color="#0A8499"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="72%" cy="28%" r="58%">
+      <stop offset="0%" stop-color="#5CE1E6" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#22A7F0" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0B2952" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="curveGrad" x1="12%" y1="84%" x2="86%" y2="14%">
+      <stop offset="0%" stop-color="#7EE8FA"/>
+      <stop offset="58%" stop-color="#38F2C7"/>
+      <stop offset="100%" stop-color="#FFD166"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#bg)"/>
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#glow)"/>
+  <rect x="14" y="14" width="228" height="228" rx="50" fill="none" stroke="#9BE7FF" stroke-opacity="0.34" stroke-width="3"/>
+  <!-- 示波器精密网格 -->
+  <g stroke="#FFFFFF" stroke-opacity="0.13" stroke-width="2">
+    <line x1="50" y1="68" x2="206" y2="68"/>
+    <line x1="50" y1="112" x2="206" y2="112"/>
+    <line x1="50" y1="156" x2="206" y2="156"/>
+    <line x1="94" y1="50" x2="94" y2="200"/>
+    <line x1="142" y1="50" x2="142" y2="200"/>
+    <line x1="190" y1="50" x2="190" y2="200"/>
+  </g>
+  <!-- 坐标轴 -->
+  <path d="M50 52 V198 H208" fill="none" stroke="#D7F3FF" stroke-opacity="0.65" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 0.75 U1mA 参考虚线 -->
+  <line x1="142" y1="154" x2="142" y2="198" stroke="#7EE8FA" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="6 5"/>
+  <!-- 氧化锌压敏电阻 V-I 非线性特性曲线 -->
+  <path d="M54 190 C108 189, 138 184, 156 164 C172 146, 178 106, 188 54" fill="none" stroke="#06213F" stroke-opacity="0.45" stroke-width="18" stroke-linecap="round"/>
+  <path d="M54 188 C108 187, 138 182, 156 162 C172 144, 178 104, 188 52" fill="none" stroke="url(#curveGrad)" stroke-width="13" stroke-linecap="round"/>
+  <!-- U1mA 拐点精准测量靶心 -->
+  <circle cx="177" cy="112" r="21" fill="#FFD166" fill-opacity="0.24"/>
+  <circle cx="177" cy="112" r="12" fill="#0D3B66" stroke="#FFD166" stroke-width="5"/>
+  <circle cx="177" cy="112" r="4.5" fill="#FFFFFF"/>
+  <!-- 左上角高压闪电徽章 -->
+  <path d="M88 58 L66 96 H84 L74 126 L108 84 H89 Z" fill="url(#boltGrad)" stroke="#0A274A" stroke-width="3" stroke-linejoin="round"/>
+</svg>
